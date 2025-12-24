@@ -13,9 +13,11 @@ function App() {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
+    // Reset value input agar user bisa upload file yang sama berkali-kali jika mau
+    event.target.value = '';
+
     //reset state
     setMessage(null);
-    setData([]);
 
     //1. size validate
     if (file.size > MAX_FILE_SIZE) {
@@ -60,7 +62,8 @@ function App() {
 
       //mapping
       if (Array.isArray(result.data)) {
-        setData(result.data);
+        // Append data baru ke data yang sudah ada
+        setData(prevData => [...prevData, ...result.data]);
         setMessage({ type: 'success', text: `File uploaded and processed successfully: ${file.name}` });
         console.log('Upload success:', result.data);
       } else {
@@ -74,6 +77,14 @@ function App() {
       setLoading(false);
     }
   };
+
+  // Mendapatkan semua header unik dari data yang ada (untuk kolom dinamis)
+  // const getHeaders = () => {
+  //   const headers = new Set();
+  //   data.forEach(row => Object.keys(row).forEach(k => headers.add(k)));
+  //   return Array.from(headers);
+  // };
+  // const dynamicHeaders = getHeaders();
 
   return (
     <div className="App" style={{ padding: '20px' }}>
@@ -113,26 +124,36 @@ function App() {
         )}
       </div>
       {/* Tabel Autofill */}
-      {data.length > 0 && (
-        <div className="table-responsive" style={{ overflowX: 'auto' }}>
-          <table border="1" cellPadding="8" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ backgroundColor: '#f5f5f5' }}>
-              <tr>
-                <th>Student Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Address</th>
-                <th>Parent Name</th>
-                <th>Parent Phone</th>
-                <th>Grades</th>
-                <th>Permitted</th>
-                <th>Absent</th>
-                <th>Sick</th>
-                <th>Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((row, index) => (
+      <div className="table-responsive" style={{ overflowX: 'auto' }}>
+        <table border="1" cellPadding="8" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <thead style={{ backgroundColor: '#f5f5f5' }}>
+            <tr>
+              <th>Student Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Parent Name</th>
+              <th>Parent Phone</th>
+              <th>Grades</th>
+              <th>Permitted</th>
+              <th>Absent</th>
+              <th>Sick</th>
+              <th>Result</th>
+              {/* Render Header Secara Dinamis
+              {dynamicHeaders.length > 0 ? (
+                dynamicHeaders.map((key) => (
+                  <th key={key} style={{ textTransform: 'capitalize' }}>
+                    {key.replace(/_/g, ' ')}
+                  </th>
+                ))
+              ) : (
+                <th>Data Table</th>
+              )} */}
+            </tr>
+          </thead>
+          <tbody>
+            {data.length > 0 ? (
+              data.map((row, index) => (
                 <tr key={index}>
                   <td>{row.student_name}</td>
                   <td>{row.student_email}</td>
@@ -145,12 +166,22 @@ function App() {
                   <td>{row.total_student_absent}</td>
                   <td>{row.total_student_sick}</td>
                   <td>{row.student_result}</td>
+                  {/* Render Cell Sesuai Header Dinamis
+                  {dynamicHeaders.map((key) => (
+                    <td key={key}>{row[key] || ''}</td>
+                  ))} */}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              ))
+            ) : (
+              <tr>
+                <td colSpan="11" style={{ textAlign: 'center', padding: '20px', color: '#888' }}>
+                  Silakan upload file untuk melihat data.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
